@@ -1,16 +1,34 @@
-<p align="left">
-  <img src="online/favicon.svg" alt="PCB 焊接助手" width="44" height="44" align="left" style="margin-right:12px" />
-</p>
+<div align="center">
+
+<a href="https://pcb.kn21.xyz/">
+  <img src="online/favicon.svg" alt="PCB 焊接助手" width="56" height="56" />
+</a>
 
 # PCB 焊接助手 · InteractiveHtmlBom-AD
 
 浏览器直接打开 PCB 或 Gerber 文件，查看交互式 BOM、定位元件并记录焊接进度。
 
-**[在线使用](https://pcb.kn21.xyz/)** · [本地运行](#本地预览) · [服务器部署](online/DEPLOYMENT.md) · [AD 脚本导出](docs/altium-exporter.md) · [更新记录](CHANGELOG.md) · [English](README_EN.md)
+<p>
+  <a href="https://pcb.kn21.xyz/"><img src="https://img.shields.io/badge/在线体验-pcb.kn21.xyz-2563eb?style=flat-square" alt="在线体验" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square" alt="Python 3.10+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+</p>
 
-<br />
+<p>
+  <strong>简体中文</strong> ·
+  <a href="README_EN.md">English</a> ·
+  <a href="https://pcb.kn21.xyz/">在线使用</a> ·
+  <a href="#本地预览">本地运行</a> ·
+  <a href="online/DEPLOYMENT.md">部署说明</a> ·
+  <a href="docs/altium-exporter.md">AD 脚本</a> ·
+  <a href="CHANGELOG.md">更新记录</a>
+</p>
 
-![交互式 BOM 与双面装配视图](docs/assets/viewer-demo.png)
+</div>
+
+<p align="center">
+  <img src="docs/assets/viewer-demo.png" alt="交互式 BOM 与双面装配视图" width="100%" />
+</p>
 
 <details>
 <summary>查看首页界面（支持浅色 / 夜间等多种主题）</summary>
@@ -30,9 +48,9 @@
 
 | 方式 | 适用场景 | 入口 |
 | --- | --- | --- |
-| 在线版 | 直接在浏览器打开 PCB 或 Gerber，无需安装 EDA 软件 | [pcb.kn21.xyz](https://pcb.kn21.xyz/) |
-| 本地 / 自部署 | 本机离线预览，或部署到自己的服务器 | [`online/`](online/) · [部署说明](online/DEPLOYMENT.md) |
-| AD 脚本 | 在 Altium Designer 内部直接导出独立 HTML BOM | [`InteractiveHtmlBom.PrjScr`](InteractiveHtmlBom.PrjScr) · [使用说明](docs/altium-exporter.md) |
+| **在线版** | 直接在浏览器打开 PCB 或 Gerber，无需安装 EDA 软件 | [pcb.kn21.xyz](https://pcb.kn21.xyz/) |
+| **本地 / 自部署** | 本机离线预览，或部署到自己的服务器 | [`online/`](online/) · [部署说明](online/DEPLOYMENT.md) |
+| **AD 脚本** | 在 Altium Designer 内部直接导出独立 HTML BOM | [`InteractiveHtmlBom.PrjScr`](InteractiveHtmlBom.PrjScr) · [使用说明](docs/altium-exporter.md) |
 
 ## 功能说明
 
@@ -47,19 +65,20 @@
 
 | 软件 / 格式 | 文件 | 说明与边界 |
 | --- | --- | --- |
-| Altium Designer | `.PcbDoc` | BOM 与二维装配查看 |
-| KiCad | `.kicad_pcb` | BOM 与二维装配查看 |
-| 立创 EDA 专业版 | `.eprj2` / `.epro` / `.epro2` | V2 / V3 完整工程，支持选择 PCB |
-| 立创 EDA 标准版 | `.json` | PCB 源工程，非原理图 JSON |
-| PADS Layout ASCII | `.asc` | ASCII 装配预览，二进制 `.pcb` 暂不支持 |
-| Gerber / Excellon | `.gbr` / `.gtl` / `.gbl` / `.drl` 等 | 生产图层查看，不含 BOM 与元件型号 |
-| 普通 ZIP | `.zip` | 读取包内受支持格式，不支持加密 ZIP、RAR、7z |
+| **Altium Designer** | `.PcbDoc` | BOM 与二维装配查看 |
+| **KiCad** | `.kicad_pcb` | BOM 与二维装配查看 |
+| **立创 EDA 专业版** | `.eprj2` / `.epro` / `.epro2` | V2 / V3 完整工程，支持选择 PCB |
+| **立创 EDA 标准版** | `.json` | PCB 源工程，非原理图 JSON |
+| **PADS Layout ASCII** | `.asc` | ASCII 装配预览，二进制 `.pcb` 暂不支持 |
+| **Gerber / Excellon** | `.gbr` / `.gtl` / `.gbl` / `.drl` 等 | 生产图层查看，不含 BOM 与元件型号 |
+| **普通 ZIP** | `.zip` | 读取包内受支持格式，不支持加密 ZIP、RAR、7z |
 
+> [!NOTE]
 > 用于手工焊接与装配核对。3D、部分铜皮、内层铜及特殊焊盘存在展示限制，请以原始 EDA 工程为准；Gerber 同层连通高亮不等同于跨层电气网络。
 
 ## 本地预览
 
-需要 Python 3.10+，不需要 `npm`：
+需要 Python 3.10+，无需 `npm`：
 
 ```sh
 git clone https://github.com/a1659746547/InteractiveHtmlBom-AD.git

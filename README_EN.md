@@ -1,16 +1,34 @@
-<p align="left">
-  <img src="online/favicon.svg" alt="PCB Soldering Assistant" width="44" height="44" align="left" style="margin-right:12px" />
-</p>
+<div align="center">
+
+<a href="https://pcb.kn21.xyz/">
+  <img src="online/favicon.svg" alt="PCB Soldering Assistant" width="56" height="56" />
+</a>
 
 # PCB Soldering Assistant · InteractiveHtmlBom-AD
 
 Open PCB or Gerber files directly in the browser to inspect interactive BOMs, locate parts, and track hand-soldering progress.
 
-**[Live Site](https://pcb.kn21.xyz/)** · [Local Preview](#local-preview) · [Deployment](online/DEPLOYMENT.md) · [AD Script](docs/altium-exporter.md) · [Changelog](CHANGELOG.md) · [简体中文](README.md)
+<p>
+  <a href="https://pcb.kn21.xyz/"><img src="https://img.shields.io/badge/Live-pcb.kn21.xyz-2563eb?style=flat-square" alt="Live Site" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square" alt="Python 3.10+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+</p>
 
-<br />
+<p>
+  <a href="README.md">简体中文</a> ·
+  <strong>English</strong> ·
+  <a href="https://pcb.kn21.xyz/">Live Site</a> ·
+  <a href="#local-preview">Local Preview</a> ·
+  <a href="online/DEPLOYMENT.md">Deployment</a> ·
+  <a href="docs/altium-exporter.md">AD Script</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-![Interactive BOM and dual-side PCB assembly view](docs/assets/viewer-demo.png)
+</div>
+
+<p align="center">
+  <img src="docs/assets/viewer-demo.png" alt="Interactive BOM and dual-side PCB assembly view" width="100%" />
+</p>
 
 <details>
 <summary>Homepage preview (Light / Dark themes)</summary>
@@ -30,9 +48,9 @@ Started as an Altium Designer script exporter; the repository now includes both 
 
 | Mode | Best For | Entry |
 | --- | --- | --- |
-| Online | Open PCB or Gerber files directly without installing EDA tools | [pcb.kn21.xyz](https://pcb.kn21.xyz/) |
-| Local / Self-hosted | Offline preview or running on your own server | [`online/`](online/) · [Deployment](online/DEPLOYMENT.md) |
-| AD Script | Export standalone HTML BOM directly inside Altium Designer | [`InteractiveHtmlBom.PrjScr`](InteractiveHtmlBom.PrjScr) · [Guide](docs/altium-exporter.md) |
+| **Online** | Open PCB or Gerber files directly without installing EDA tools | [pcb.kn21.xyz](https://pcb.kn21.xyz/) |
+| **Local / Self-hosted** | Offline preview or running on your own server | [`online/`](online/) · [Deployment](online/DEPLOYMENT.md) |
+| **AD Script** | Export standalone HTML BOM directly inside Altium Designer | [`InteractiveHtmlBom.PrjScr`](InteractiveHtmlBom.PrjScr) · [Guide](docs/altium-exporter.md) |
 
 ## Features
 
@@ -47,14 +65,15 @@ Started as an Altium Designer script exporter; the repository now includes both 
 
 | Software / Format | Files | Scope & Limits |
 | --- | --- | --- |
-| Altium Designer | `.PcbDoc` | Interactive BOM & 2D assembly view |
-| KiCad | `.kicad_pcb` | Interactive BOM & 2D assembly view |
-| EasyEDA Pro | `.eprj2` / `.epro` / `.epro2` | V2 / V3 project archives with board selector |
-| EasyEDA Standard | `.json` | PCB source JSON (not schematic JSON) |
-| PADS Layout ASCII | `.asc` | ASCII assembly preview (binary `.pcb` unsupported) |
-| Gerber / Excellon | `.gbr` / `.gtl` / `.gbl` / `.drl`, etc. | Production layer viewer, no BOM |
-| Standard ZIP | `.zip` | Reads supported formats inside; no encrypted ZIP / RAR / 7z |
+| **Altium Designer** | `.PcbDoc` | Interactive BOM & 2D assembly view |
+| **KiCad** | `.kicad_pcb` | Interactive BOM & 2D assembly view |
+| **EasyEDA Pro** | `.eprj2` / `.epro` / `.epro2` | V2 / V3 project archives with board selector |
+| **EasyEDA Standard** | `.json` | PCB source JSON (not schematic JSON) |
+| **PADS Layout ASCII** | `.asc` | ASCII assembly preview (binary `.pcb` unsupported) |
+| **Gerber / Excellon** | `.gbr` / `.gtl` / `.gbl` / `.drl`, etc. | Production layer viewer, no BOM |
+| **Standard ZIP** | `.zip` | Reads supported formats inside; no encrypted ZIP / RAR / 7z |
 
+> [!NOTE]
 > Intended for soldering and assembly reference. 3D bodies, inner copper planes, and certain fills are not rendered; always verify against the original EDA design.
 
 ## Local Preview
