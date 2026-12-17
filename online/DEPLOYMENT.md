@@ -16,7 +16,7 @@
 
 服务模板 pcb-shares.service、pcb-feedback.service、pcb-chat.service 在根目录；统计模板及 pcb-failure-cleanup.service／timer 在 analytics/。模板按现有 www 用户、上述目录和端口编写；在不同发行版上核对用户名、Python 绝对路径与环境变量。状态目录归服务用户，私有配置和样本不得公开读取。代码可读但不可由公网写入。
 
-务必启用 pcb-failure-cleanup.timer，确保统计服务停止时仍清理已接收样本。样本目录 /var/lib/pcb-stats/failures/samples 需排除外部备份；到期 3600 秒后立即不可下载，物理清扫由进程内 15 秒及独立 timer 每 30 秒执行。管理员本机下载副本需自行删除。
+务必启用 pcb-failure-cleanup.timer，确保统计服务停止时仍清理已接收样本。样本目录 /var/lib/pcb-stats/failures/samples 需排除外部备份；到期 7 天（604800 秒）后立即不可下载，物理清扫由进程内 15 秒及独立 timer 每 30 秒执行。管理员本机下载副本需自行删除。
 
 ## 认证与域名
 

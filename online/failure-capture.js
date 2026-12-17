@@ -10,11 +10,11 @@
  function reason(message){
   if(/50 MB|超过.*MB|超限/.test(message))return 'too_large';
   if(/30 秒|超时|timeout/i.test(message))return 'timeout';
-  if(/不支持|请选择|格式不|一次选择/.test(message))return 'unsupported';
-  if(/焊盘.*尺寸/.test(message))return 'invalid_pad';
   if(/ZIP|CRC|解压|压缩|加密/i.test(message))return 'archive';
+  if(/焊盘|孔形状|Pads6/.test(message))return 'invalid_pad';
   if(/未找到|没有.*(PCB|图层)|无.*PCB/.test(message))return 'no_board';
-  if(/无效|损坏|校验|JSON|invalid/i.test(message))return 'invalid_data';
+  if(/请选择|一次选择|不是 CFB|原理图|原生二进制|暂不支持直接读取|格式不/.test(message))return 'unsupported';
+  if(/无效|损坏|校验|截断|过短|不一致|越界|JSON|invalid/i.test(message))return 'invalid_data';
   return 'parser_error';
  }
  function format(file){const ext=file.name.split('.').at(-1).toLowerCase();return ['pcbdoc','kicad_pcb','eprj2','epro','epro2','json','asc','pcb','zip'].includes(ext)?ext:/^(gbr|ger|gerber|g[a-z0-9]+|drl|xln|exc|nc|tap)$/.test(ext)?'gerber':'unknown'}
@@ -32,7 +32,7 @@
    if(allowed&&result.sample_allowed){
     const upload=await fetch('/api/failures/'+result.id+'/sample',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Failure-Token':result.upload_token},body:file,signal:AbortSignal.timeout(90000)});
     if(!upload.ok)throw Error('sample');
-    if(attempt===current)notice.textContent='失败记录和排查样本已提交；样本将在 1 小时到期后不可访问并自动清理。';
+    if(attempt===current)notice.textContent='失败记录和排查样本已提交；样本将在 7 天到期后不可访问并自动清理。';
    }
   }catch(e){if(attempt===current)notice.textContent=e.message==='sample'?'失败记录已提交，样本上传未完成。':'失败记录提交未完成，请稍后重试或通过网站反馈联系我们。'}
  }

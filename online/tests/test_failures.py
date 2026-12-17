@@ -5,7 +5,7 @@ from urllib.error import HTTPError
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('admin_tests',ROOT/'tests/test_admin.py')
 admin=importlib.util.module_from_spec(spec);spec.loader.exec_module(admin)
-from failure_store import FailureStore,FailureError,MAX_FILE
+from failure_store import FailureStore,FailureError,MAX_FILE,SAMPLE_TTL
 import failure_store
 
 class StoreTests(unittest.TestCase):
@@ -25,7 +25,8 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(FailureError):self.store.upload(value['id'],value['upload_token'],io.BytesIO(b'test'),4)
     def test_exact_expiry_and_metadata_retention(self):
         value=self.record();self.store.upload(value['id'],value['upload_token'],io.BytesIO(b'test'),4)
-        self.now+=3599;self.assertEqual(self.store.sample(value['id'])[0],b'test')
+        self.assertEqual(SAMPLE_TTL, 7 * 86400)
+        self.now+=SAMPLE_TTL-1;self.assertEqual(self.store.sample(value['id'])[0],b'test')
         self.now+=1
         with self.assertRaises(FailureError):self.store.sample(value['id'])
         self.assertEqual(list(self.store.samples.iterdir()),[])
@@ -82,7 +83,11 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(r.read(),b'test');self.assertIn('attachment;',r.headers['Content-Disposition']);self.assertIn('.pcbdoc',r.headers['Content-Disposition']);self.assertIn('no-store',r.headers['Cache-Control'])
         code,report=e.request('/stats/failures?start=2000-01-01&end=2099-12-31',auth=True)
         self.assertEqual(code,200);self.assertEqual(report['total'],1)
+        self.assertEqual(report['summary']['total'],1);self.assertEqual(report['summary']['active_samples'],1)
         self.assertNotIn('token',report['items'][0]);self.assertNotIn('event',report['items'][0])
+        self.assertEqual(e.request('/stats/failures?start=2000-01-01&end=2099-12-31&format=pcbdoc&reason=invalid_data&saved=1',auth=True)[1]['total'],1)
+        self.assertEqual(e.request('/stats/failures?start=2000-01-01&end=2099-12-31&format=zip',auth=True)[1]['total'],0)
+        self.assertEqual(e.request('/stats/failures?format=badfmt',auth=True)[0],400)
     def test_no_public_download_or_invalid_upload(self):
         self.assertEqual(self.env.request('/api/failures/'+('f'*32)+'/sample')[0],404)
         self.assertEqual(self.env.request('/api/failures/'+('f'*32)+'/sample',{})[0],415)

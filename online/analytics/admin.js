@@ -16,5 +16,10 @@
  for(const button of buttons)button.onclick=()=>{history.replaceState(null,'','#'+button.dataset.view);show(button.dataset.view,true)};
  window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
  for(const wrapper of document.querySelectorAll('.table-wrap')){wrapper.tabIndex=0;wrapper.setAttribute('aria-label','数据表格，可横向滚动')}
+ const setDays=days=>{const endInput=document.getElementById('end'),startInput=document.getElementById('start');if(!startInput||!endInput)return;const endDate=endInput.max||new Date(Date.now()+8*3600000).toISOString().slice(0,10);const d=new Date(endDate+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(days-1));let startDate=d.toISOString().slice(0,10);if(startInput.min&&startDate<startInput.min)startDate=startInput.min;startInput.value=startDate;endInput.value=endDate;startInput.dispatchEvent(new Event('change'))};
+ const b7=document.getElementById('range-7d'),b30=document.getElementById('range-30d'),logout=document.getElementById('admin-logout');
+ if(b7)b7.onclick=()=>setDays(7);
+ if(b30)b30.onclick=()=>setDays(30);
+ if(logout)logout.onclick=async()=>{logout.disabled=true;try{await fetch('/stats/logout',{method:'POST',credentials:'same-origin'})}catch{}location.replace('/stats/login')};
  show(location.hash.slice(1));
 })();

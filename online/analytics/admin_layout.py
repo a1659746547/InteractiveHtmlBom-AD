@@ -42,8 +42,8 @@ def render(page):
         'CHAT':dom.raw(tag='section',cls='chat-admin'),'NOTICE':dom.raw(cls='notice'),'METHOD':dom.enclosing('details','share-note')}
     for key,value in pieces.items():html=html.replace('<!--'+key+'-->',value)
     page=page[:shell['start']]+html+page[shell['end']:]
-    page=page.replace('下方使用记录由新版页面上报，和访问日志分别统计；不收集 PCB 内容。','使用计数与访问日志分别统计；使用计数不含 PCB 内容。失败原文件按页面告知暂存 1 小时。')
-    page=page.replace('解析次数和活跃时长从新版页面上线后统计，旧日志无法补回；不收集 PCB 内容。','解析次数和活跃时长从新版页面上线后统计，旧日志无法补回；使用计数不含 PCB 内容。失败排查样本按用户开始解析时的告知暂存 1 小时。')
+    page=page.replace('下方使用记录由新版页面上报，和访问日志分别统计；不收集 PCB 内容。','使用计数与访问日志分别统计；使用计数不含 PCB 内容。失败原文件按页面告知暂存 7 天。')
+    page=page.replace('解析次数和活跃时长从新版页面上线后统计，旧日志无法补回；不收集 PCB 内容。','解析次数和活跃时长从新版页面上线后统计，旧日志无法补回；使用计数不含 PCB 内容。失败排查样本按用户开始解析时的告知暂存 7 天。')
     page=page.replace('<title>访问统计 · PCB 装配助手</title>','<title>管理后台 · PCB 焊接助手</title>')
     page=page.replace('</style>',(root/'admin.css').read_text(encoding='utf-8')+'</style>',1)
     page=page.replace('</body>','<script>'+(root/'admin.js').read_text(encoding='utf-8')+'</script></body>')

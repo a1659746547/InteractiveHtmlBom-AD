@@ -135,6 +135,41 @@ class AdminTests(unittest.TestCase):
         status,value=self.call('/stats/usage',auth=True)
         self.assertEqual(status,200);self.assertEqual(value['parses'],1);self.assertEqual(value['used_ips'],1)
 
+    def test_web_login_session_cookie_and_logout(self):
+        from urllib.request import HTTPRedirectHandler, build_opener
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl): return None
+        opener = build_opener(NoRedirect)
+        # Browser HTML request to /stats/ redirects to /stats/login
+        with self.assertRaises(HTTPError) as ctx:
+            opener.open(Request(self.env.url + '/stats/', headers={'Accept': 'text/html'}))
+        self.assertEqual(ctx.exception.code, 302)
+        self.assertEqual(ctx.exception.headers['Location'], '/stats/login')
+        # Login page renders HTML form
+        with urlopen(Request(self.env.url + '/stats/login')) as r:
+            self.assertEqual(r.status, 200)
+            self.assertIn('login-form', r.read().decode('utf-8'))
+        # Bad password fails with 401
+        self.assertEqual(self.call('/stats/login', {'username': 'test-admin', 'password': 'wrong'})[0], 401)
+        # Valid login returns HttpOnly SameSite=Strict session cookie
+        req = Request(
+            self.env.url + '/stats/login',
+            data=json.dumps({'username': 'test-admin', 'password': 'local-test-only'}).encode(),
+            headers={'Content-Type': 'application/json', 'Origin': self.env.url},
+        )
+        with urlopen(req, timeout=5) as r:
+            self.assertEqual(r.status, 200)
+            cookie_hdr = r.headers['Set-Cookie']
+            self.assertIn('HttpOnly', cookie_hdr)
+            self.assertIn('SameSite=Strict', cookie_hdr)
+            cookie_pair = cookie_hdr.split(';', 1)[0]
+        # Session cookie authenticates /stats/chat-settings and /stats/failures
+        self.assertEqual(self.call('/stats/chat-settings', extra={'Cookie': cookie_pair}), (200, {'enabled': True}))
+        self.assertEqual(self.call('/stats/failures', extra={'Cookie': cookie_pair})[0], 200)
+        # Logout invalidates session
+        self.assertEqual(self.call('/stats/logout', {}, extra={'Cookie': cookie_pair})[0], 200)
+        self.assertEqual(self.call('/stats/chat-settings', extra={'Cookie': cookie_pair})[0], 401)
+
 if __name__=='__main__':
     if '--serve' in sys.argv:
         env=Environment(int(sys.argv[sys.argv.index('--port')+1]) if '--port' in sys.argv else 62472)

@@ -4,7 +4,8 @@ from contextlib import closing
 import hashlib, hmac, re, secrets, sqlite3, threading, time
 
 MAX_FILE = 50 * 1024 * 1024
-MAX_TOTAL = 200 * 1024 * 1024
+MAX_TOTAL = 500 * 1024 * 1024
+SAMPLE_TTL = 7 * 86400
 FORMATS = {'pcbdoc','kicad_pcb','eprj2','epro','epro2','json','asc','pcb','zip','gerber','unknown'}
 REASONS = {'unsupported','too_large','timeout','archive','invalid_pad','no_board','invalid_data','parser_error'}
 
@@ -72,8 +73,8 @@ class FailureStore:
                 ident,token=secrets.token_hex(16),secrets.token_hex(32)
                 allow=value['consent'] and 0<value['size']<=MAX_FILE
                 db.execute('INSERT INTO failures VALUES(?,?,?,?,?,?,?,?,?,?,0)',
-                    (ident,value['event'],now,now+3600,ip,value['format'],value['size'],value['reason'],int(value['consent']),hashlib.sha256(token.encode()).hexdigest() if allow else None))
-                return {'id':ident,'recorded':True,'sample_allowed':allow,'upload_token':token if allow else None,'expires':now+3600}
+                    (ident,value['event'],now,now+SAMPLE_TTL,ip,value['format'],value['size'],value['reason'],int(value['consent']),hashlib.sha256(token.encode()).hexdigest() if allow else None))
+                return {'id':ident,'recorded':True,'sample_allowed':allow,'upload_token':token if allow else None,'expires':now+SAMPLE_TTL}
 
     def upload(self, ident, token, stream, length):
         if not re.fullmatch('[a-f0-9]{32}',ident):raise FailureError('Not found',404)
@@ -103,14 +104,65 @@ class FailureStore:
                 finally:
                     part.unlink(missing_ok=True)
 
-    def report(self, start, end, page=1):
+    def report(self, start, end, page=1, fmt=None, reason=None, only_saved=False):
+        if fmt and fmt not in FORMATS:
+            raise FailureError('Invalid format filter')
+        if reason and reason not in REASONS:
+            raise FailureError('Invalid reason filter')
         with self.lock:
             self.cleanup()
             with self.db() as db:
-                where="date(created+28800,'unixepoch') BETWEEN ? AND ?"
-                total=db.execute('SELECT count(*) FROM failures WHERE '+where,(start,end)).fetchone()[0]
-                rows=db.execute('SELECT id,created,expires,ip,format,size,reason,consent,saved FROM failures WHERE '+where+' ORDER BY created DESC,id LIMIT 25 OFFSET ?', (start,end,(page-1)*25)).fetchall()
-                return {'total':total,'page':page,'page_size':25,'items':[dict(zip(['id','created','expires','ip','format','size','reason','consent','saved'],r)) for r in rows]}
+                now = self.clock()
+                date_where = "date(created+28800,'unixepoch') BETWEEN ? AND ?"
+                clauses = [date_where]
+                params = [start, end]
+                if fmt:
+                    clauses.append('format=?')
+                    params.append(fmt)
+                if reason:
+                    clauses.append('reason=?')
+                    params.append(reason)
+                if only_saved:
+                    clauses.append('saved=1 AND expires>?')
+                    params.append(now)
+                where = ' AND '.join(clauses)
+                total = db.execute('SELECT count(*) FROM failures WHERE ' + where, params).fetchone()[0]
+                rows = db.execute(
+                    'SELECT id,created,expires,ip,format,size,reason,consent,saved FROM failures WHERE '
+                    + where + ' ORDER BY created DESC,id LIMIT 25 OFFSET ?',
+                    params + [(page - 1) * 25],
+                ).fetchall()
+                all_total = db.execute('SELECT count(*) FROM failures WHERE ' + date_where, (start, end)).fetchone()[0]
+                active_samples = db.execute(
+                    'SELECT count(*) FROM failures WHERE ' + date_where + ' AND saved=1 AND expires>?',
+                    (start, end, now),
+                ).fetchone()[0]
+                by_format = [
+                    {'key': k, 'count': c}
+                    for k, c in db.execute(
+                        'SELECT format, count(*) AS c FROM failures WHERE ' + date_where + ' GROUP BY format ORDER BY c DESC, format',
+                        (start, end),
+                    ).fetchall()
+                ]
+                by_reason = [
+                    {'key': k, 'count': c}
+                    for k, c in db.execute(
+                        'SELECT reason, count(*) AS c FROM failures WHERE ' + date_where + ' GROUP BY reason ORDER BY c DESC, reason',
+                        (start, end),
+                    ).fetchall()
+                ]
+                return {
+                    'total': total,
+                    'page': page,
+                    'page_size': 25,
+                    'items': [dict(zip(['id','created','expires','ip','format','size','reason','consent','saved'], r)) for r in rows],
+                    'summary': {
+                        'total': all_total,
+                        'active_samples': active_samples,
+                        'by_format': by_format,
+                        'by_reason': by_reason,
+                    },
+                }
 
     def sample(self, ident):
         if not re.fullmatch('[a-f0-9]{32}',ident):raise FailureError('Not found',404)

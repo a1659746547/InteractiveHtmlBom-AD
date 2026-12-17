@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, os, re, sqlite3, threading, time
 from urllib.parse import parse_qs
-from failure_store import FailureStore, FailureError, MAX_FILE
+from failure_store import FailureStore, FailureError, MAX_FILE, FORMATS, REASONS
 
 STORE=None
 LOCK=threading.Lock()
@@ -28,8 +28,14 @@ class FailureRoutes:
                 query=parse_qs(url.query)
                 start,end=query.get('start',['2000-01-01'])[0],query.get('end',['2099-12-31'])[0]
                 page=query.get('page',['1'])[0]
+                fmt=query.get('format',[''])[0].strip().lower()
+                reason=query.get('reason',[''])[0].strip().lower()
+                saved=query.get('saved',[''])[0].strip()
                 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',start) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',end) or start>end or not re.fullmatch(r'[1-9]\d{0,5}',page):raise FailureError('Invalid filters')
-                return self.send(200,json.dumps(store().report(start,end,int(page))).encode())
+                if fmt and fmt not in FORMATS:raise FailureError('Invalid format filter')
+                if reason and reason not in REASONS:raise FailureError('Invalid reason filter')
+                if saved not in ('','0','1'):raise FailureError('Invalid saved filter')
+                return self.send(200,json.dumps(store().report(start,end,int(page),fmt or None,reason or None,saved=='1')).encode())
             match=re.fullmatch('/stats/failures/([a-f0-9]{32})/sample',url.path)
             if not match:return self.send(404,b'{}')
             body,format=store().sample(match[1])
