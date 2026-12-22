@@ -11,6 +11,6 @@
 | 使用统计 | 匿名使用事件及服务端网络访问信息 | 统计服务；IP 和活跃时长不等于真实人数或焊接时长 |
 | 失败排查 | 失败元数据；符合限制时包括解析失败的原文件 | 供管理员分析；样本 7 天到期，元数据按服务配置清理 |
 
-当前同步的线上首页移除了上传区域的失败排查短提示，但相关处理逻辑仍在。公开源码中的文档不会把这一状态描述成“失败文件绝不上传”。自部署者应核对并提供适合自己的提示与隐私说明。
+自部署时请根据实际启用的服务核对并提供清晰的隐私与数据处理说明。
 
-具体行为、请求限制和清理机制见 [FAILURE-RECORDS.md](FAILURE-RECORDS.md)、[SHARE-PASSWORD.md](SHARE-PASSWORD.md)、[PUBLIC-CHAT.md](PUBLIC-CHAT.md)、[USAGE-STATS.md](USAGE-STATS.md) 和 [FEEDBACK-SETUP.md](FEEDBACK-SETUP.md)。其中历史发布记录是实现背景，实际部署应以当前配置和代码为准。
+具体行为、请求限制和清理机制见 [FAILURE-RECORDS.md](FAILURE-RECORDS.md)、[SHARE-PASSWORD.md](SHARE-PASSWORD.md)、[PUBLIC-CHAT.md](PUBLIC-CHAT.md)、[USAGE-STATS.md](USAGE-STATS.md) 和 [FEEDBACK-SETUP.md](FEEDBACK-SETUP.md)。

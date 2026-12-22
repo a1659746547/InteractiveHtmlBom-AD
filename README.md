@@ -125,4 +125,4 @@ InteractiveHtmlBom.PrjScr  原 AD 脚本工程
 
 参考并感谢 [InteractiveHtmlBom](https://github.com/openscopeproject/InteractiveHtmlBom)、[InteractiveHtmlBomForAD](https://github.com/lianlian33/InteractiveHtmlBomForAD) 及相关开源依赖。
 
-本仓库新增原创代码采用 [MIT License](LICENSE)；第三方代码、字体和数据沿用各自原许可，见 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) 和 [`online/THIRD-PARTY-NOTICES.txt`](online/THIRD-PARTY-NOTICES.txt)。微信小程序和鸿蒙应用不在本仓库开源范围内。
+本仓库新增原创代码采用 [MIT License](LICENSE)；第三方代码、字体和数据沿用各自原许可，见 [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) 和 [`online/THIRD-PARTY-NOTICES.txt`](online/THIRD-PARTY-NOTICES.txt)。
